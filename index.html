@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Finding Pi with Randomness</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <!--
+      Language: the English text is written here in the page.
+      Every element with data-i18n="key" gets its Turkish text from PAGE_TEXT_TR in lang.js.
+    -->
+
+    <!-- Top bar: light/dark mode (left), language (right) -->
+    <div class="topbar">
+      <button type="button" id="themeToggle" class="theme-toggle" aria-label="Switch to dark mode">&#9790;</button>
+      <nav class="lang-switch" aria-label="Language">
+        <button type="button" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang="tr" aria-pressed="false">TR</button>
+      </nav>
+    </div>
+
+    <!-- The question -->
+    <header class="hero">
+      <h1 data-i18n="heading">Can You Find Pi by Throwing Random Dots?</h1>
+      <p class="lead" data-i18n="lead">
+        Pi (&pi; &asymp; 3.14159&hellip;) is the number you get when you divide a circle's
+        distance around by its distance across. People usually find it with geometry.
+        Here's a stranger idea: throw dots at random, count where they land, and let
+        chance do the math. Does it actually work?
+      </p>
+    </header>
+
+    <!-- 1. Play: throw dots -->
+    <section class="card accent-blue">
+      <h2><span class="step">1</span> <span data-i18n="s1Title">Throw some dots</span></h2>
+      <p data-i18n="s1Text">
+        Below is a square with a circle inside it that just touches all four sides.
+        Every dot lands at a completely random spot in the square.
+        Dots inside the circle are <span class="tag tag-in">blue</span>,
+        dots outside are <span class="tag tag-out">orange</span>.
+        Start small: throw 10 dots a few times and watch the pi estimate change.
+      </p>
+
+      <div class="playground">
+        <div class="board-wrap">
+          <!-- Two canvases on top of each other: dots below, square and circle outline above -->
+          <div class="board-stack">
+            <canvas id="board" width="500" height="500" data-i18n-aria="boardAria"
+                    aria-label="A square with a circle inside it, filled with random dots"></canvas>
+            <canvas id="boardOutline" width="500" height="500" aria-hidden="true"></canvas>
+          </div>
+        </div>
+
+        <div class="panel">
+          <button id="throw10" class="primary" data-i18n="throw10">Throw 10 dots</button>
+
+          <div class="slider-group">
+            <label for="dotsSlider"><span data-i18n="dotsPerThrow">Dots per throw:</span> <strong id="sliderValue">1,000</strong></label>
+            <input type="range" id="dotsSlider" min="1" max="5" step="1" value="3">
+            <div class="slider-ticks" id="sliderTicks"><span>10</span><span>100</span><span>1k</span><span>10k</span><span>100k</span></div>
+            <button id="throwMany">Throw 1,000 dots</button>
+          </div>
+
+          <table class="stats">
+            <tr><th data-i18n="statInside">Inside</th><td id="insideCount">0</td></tr>
+            <tr><th data-i18n="statOutside">Outside</th><td id="outsideCount">0</td></tr>
+            <tr><th data-i18n="statTotal">Total</th><td id="totalCount">0</td></tr>
+            <tr class="big"><th data-i18n="statEstimate">Pi estimate</th><td id="piEstimate">-</td></tr>
+            <tr><th data-i18n="statReal">Real pi</th><td id="realPi">3.14159</td></tr>
+            <tr><th data-i18n="statError">Error</th><td id="errorValue">-</td></tr>
+          </table>
+
+          <button id="reset" class="ghost" data-i18n="reset">Reset</button>
+          <p class="note" data-i18n="drawNote">Only the first 5,000 dots of each throw are drawn, but every dot is counted.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Why multiply by 4 -->
+    <section class="card accent-orange">
+      <h2><span class="step">2</span> <span data-i18n="s2Title">Why does counting dots give pi?</span></h2>
+      <p data-i18n="s2p1">
+        Say the square is 1 unit on each side. Its area is 1 &times; 1 = <strong>1</strong>.
+        The circle's radius is half the side, 1/2, so its area is
+        &pi; &times; (1/2)&sup2; = <strong>&pi;/4</strong>.
+      </p>
+      <p data-i18n="s2p2">
+        A random dot is equally likely to land anywhere, so the chance it lands in the circle
+        is just the circle's share of the square:
+      </p>
+      <p class="formula" data-i18n="s2formula">
+        inside &divide; total &nbsp;&asymp;&nbsp; &pi;/4
+        &nbsp;&nbsp;&rArr;&nbsp;&nbsp;
+        <strong>&pi; &nbsp;&asymp;&nbsp; 4 &times; inside &divide; total</strong>
+      </p>
+      <p data-i18n="s2p3">
+        That's the whole trick, and it has a name: the <strong>Monte Carlo method</strong>.
+        As Wikipedia puts it, <q>The underlying concept is to use randomness to solve
+        deterministic problems.</q> The name comes from the Monte Carlo Casino in Monaco:
+        the mathematician Stanis&lstrok;aw Ulam, who developed the method, was inspired by his
+        uncle's gambling habits. Scientists use it to solve problems that are too messy for
+        exact formulas, from weather models to nuclear physics.
+      </p>
+      <p class="note" data-i18n="source">
+        Source: <a href="https://en.wikipedia.org/wiki/Monte_Carlo_method" target="_blank" rel="noopener">"Monte Carlo method", Wikipedia</a>
+        (text available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>).
+      </p>
+    </section>
+
+    <!-- 3. Convergence chart -->
+    <section class="card accent-purple">
+      <h2><span class="step">3</span> <span data-i18n="s3Title">Why do more dots help?</span></h2>
+      <p data-i18n="s3p1">
+        Every throw adds a point to this chart: how many dots you have so far, and what pi
+        estimate they give. The dashed line is the real pi. Use the slider above to throw
+        bigger batches and watch the points close in.
+      </p>
+      <div class="chart-wrap">
+        <canvas id="chart" data-i18n-aria="chartAria"
+                aria-label="Chart of the pi estimate against the number of dots"></canvas>
+      </div>
+      <p data-i18n="s3p2">
+        This is the <strong>Law of Large Numbers</strong>: the more random samples you take,
+        the closer their average gets to the true value. Each dot is like a weighted coin flip
+        that comes up "inside" with probability &pi;/4 &asymp; 0.785. The fraction inside is a
+        <em>sample proportion</em>, and in statistics its spread is
+      </p>
+      <p class="formula">&sigma; = &radic;( p(1 &minus; p) / n )</p>
+      <p data-i18n="s3p3">
+        The <em>n</em> sits under a square root. So the error shrinks like
+        1/&radic;n: to make the estimate <strong>10 times</strong> more accurate, you need
+        <strong>100 times</strong> more dots. The shaded band on the chart shows where 95% of
+        estimates should fall for each number of dots. Notice how slowly it narrows.
+      </p>
+    </section>
+
+    <!-- 4. Challenge -->
+    <section class="card accent-green">
+      <h2><span class="step">4</span> <span data-i18n="s4Title">Challenge: how many dots for two decimals?</span></h2>
+      <p data-i18n="s4p1">
+        Getting pi right to two decimal places means landing within <strong>0.01</strong>
+        of 3.14159. How many dots do you think one person needs to do that
+        <em>most of the time</em>? Make a guess first.
+      </p>
+
+      <div class="challenge-form">
+        <label>
+          <span data-i18n="labelGuess">My guess (dots)</span>
+          <input type="number" id="guess" min="1" placeholder="e.g. 1000" data-i18n-placeholder="guessPlaceholder">
+        </label>
+        <label>
+          <span data-i18n="labelTrialDots">Dots per trial</span>
+          <select id="trialDots">
+            <option value="100">100</option>
+            <option value="1000" selected>1,000</option>
+            <option value="10000">10,000</option>
+            <option value="100000">100,000</option>
+          </select>
+        </label>
+        <label>
+          <span data-i18n="labelTrials">Trials</span>
+          <input type="number" id="trials" min="1" max="2000" value="200">
+        </label>
+        <button id="runTrials" class="primary" data-i18n="runTrials">Run trials</button>
+      </div>
+
+      <p id="trialWarning" class="warning" hidden></p>
+
+      <p class="hint" data-i18n="hint">
+        One "trial" is one person throwing that many dots and writing down their estimate.
+        The chart shows where all the estimates landed. The green zone is within 0.01 of pi.
+      </p>
+      <div class="chart-wrap">
+        <canvas id="histogram" data-i18n-aria="histAria"
+                aria-label="Bar chart of the pi estimates from many trials"></canvas>
+      </div>
+      <p id="trialResult" class="result"></p>
+
+      <details>
+        <summary data-i18n="mathSummary">Show the math behind the answer</summary>
+        <p data-i18n="math1">
+          The spread of one estimate is 4 &times; &radic;( p(1 &minus; p) / n ) with
+          p = &pi;/4, which works out to about <strong>1.64 / &radic;n</strong>.
+        </p>
+        <p data-i18n="math2">
+          For about half of the trials to land within 0.01 you need roughly
+          <strong>12,000 dots</strong>. For 95% of them you need about
+          (1.96 &times; 1.64 / 0.01)&sup2; &asymp; <strong>100,000 dots</strong>.
+          All that just for two decimal places! Each extra correct digit costs about
+          100 times more dots.
+        </p>
+        <p data-i18n="math3">
+          This bar chart is what AP Statistics calls a <em>sampling distribution</em>:
+          the distribution of a statistic over many samples of the same size.
+          Bigger samples give a narrower distribution centered on the true value.
+        </p>
+      </details>
+    </section>
+
+    <footer>
+      <p data-i18n="footer">Made for the Hack Club Explorables Challenge.</p>
+    </footer>
+
+  </main>
+  <script src="lang.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,548 @@
+/* ---------- Colors: light mode (default) ---------- */
+:root {
+  --ink: #1b1f3b;          /* main text, also chart lines (read by script.js) */
+  --muted: #5b6178;        /* small grey text, chart labels */
+  --line: #e4e1f0;         /* borders */
+  --grid: #e4e1f0;         /* chart grid lines */
+  --band: rgba(43, 108, 176, 0.12);  /* 95% band on the chart */
+  --zone: rgba(47, 133, 90, 0.15);   /* green zone on the bar chart */
+  --card: #ffffff;         /* cards, boxes, inputs */
+  --shadow: rgba(40, 30, 90, 0.08);
+  --warn: #b7791f;
+
+  --inside: #2b6cb0;   /* blue dots, same as INSIDE_COLOR in script.js */
+  --outside: #dd6b20;  /* orange dots, same as OUTSIDE_COLOR in script.js */
+  --purple: #6b46c1;
+  --good: #2f855a;
+  --inside-text: var(--inside);
+  --outside-text: var(--outside);
+  --inside-soft: #ebf4ff;
+  --outside-soft: #fff4ea;
+
+  --bg: #f1eefc;
+  --bg-dots: rgba(107, 70, 193, 0.13);
+  --bg-fade: linear-gradient(165deg, #fff1e6 0%, #eef4ff 40%, #f3ecff 75%, #e9f7ef 100%);
+
+  /* Each section card sets its own accent colors (see .accent-blue etc.) */
+  --accent: var(--inside);
+  --accent-2: var(--purple);
+  --accent-soft: #ebf4ff;
+  --accent-text: var(--inside);
+}
+
+/* ---------- Colors: dark mode (script.js sets data-theme="dark" on <html>) ---------- */
+html[data-theme="dark"] {
+  color-scheme: dark; /* dark scrollbars, menus and number boxes */
+  --ink: #e6e8f2;
+  --muted: #a0a6c0;
+  --line: #2f3450;
+  --grid: #2f3450;
+  --band: rgba(99, 164, 232, 0.18);
+  --zone: rgba(72, 187, 120, 0.22);
+  --card: #1c1f2e;
+  --shadow: rgba(0, 0, 0, 0.4);
+  --warn: #f6c453;
+
+  --inside-text: #7ab8f5;
+  --outside-text: #f6a35c;
+  --inside-soft: #1b2840;
+  --outside-soft: #2e2119;
+
+  --bg: #12141f;
+  --bg-dots: rgba(159, 122, 234, 0.12);
+  --bg-fade: linear-gradient(165deg, #1a1626 0%, #121726 40%, #171329 75%, #10201a 100%);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 18px;
+  line-height: 1.6;
+  /* Small dots on top of a soft color fade: fits a page about random dots */
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(var(--bg-dots) 1.5px, transparent 1.6px),
+    var(--bg-fade);
+  background-size: 22px 22px, 100% 100%;
+}
+
+main {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 32px 20px 48px;
+}
+
+h1 {
+  font-size: 2.4rem;
+  line-height: 1.15;
+  margin: 0.2em 0 0.5em;
+}
+
+h2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 1.45rem;
+  line-height: 1.3;
+  margin: 0 0 0.7em;
+}
+
+a {
+  color: var(--accent-text);
+}
+
+/* ---------- Top bar: theme button (left), language switch (right) ---------- */
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.theme-toggle {
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid var(--purple);
+  background: var(--card);
+  color: var(--purple);
+  font-size: 1.3rem;
+  line-height: 1;
+}
+
+html[data-theme="dark"] .theme-toggle {
+  color: #f6c453; /* a yellow sun */
+}
+
+.lang-switch {
+  display: flex;
+  gap: 0;
+}
+
+.lang-switch button {
+  padding: 6px 14px;
+  font-size: 0.85rem;
+  border: 2px solid var(--purple);
+  border-radius: 0;
+  background: var(--card);
+  color: var(--purple);
+}
+
+html[data-theme="dark"] .lang-switch button {
+  color: #b794f4;
+}
+
+.lang-switch button:first-child {
+  border-radius: 999px 0 0 999px;
+}
+
+.lang-switch button:last-child {
+  border-left: none;
+  border-radius: 0 999px 999px 0;
+}
+
+.lang-switch button[aria-pressed="true"],
+html[data-theme="dark"] .lang-switch button[aria-pressed="true"] {
+  background: var(--purple);
+  color: #ffffff;
+}
+
+/* ---------- Page header: plain text ---------- */
+.hero {
+  padding: 16px 4px 0;
+}
+
+.lead {
+  font-size: 1.15rem;
+  margin-bottom: 0;
+}
+
+/* ---------- Section cards ---------- */
+.card {
+  margin-top: 36px;
+  padding: 30px 32px;
+  background: var(--card);
+  border-radius: 20px;
+  border-top: 6px solid var(--accent);
+  box-shadow: 0 10px 30px var(--shadow);
+}
+
+.accent-blue {
+  --accent: var(--inside);
+  --accent-2: #3182ce;
+  --accent-soft: #ebf4ff;
+  --accent-text: var(--inside);
+}
+
+.accent-orange {
+  --accent: var(--outside);
+  --accent-2: #ed8936;
+  --accent-soft: #fff4ea;
+  --accent-text: var(--outside);
+}
+
+.accent-purple {
+  --accent: var(--purple);
+  --accent-2: #805ad5;
+  --accent-soft: #f3efff;
+  --accent-text: var(--purple);
+}
+
+.accent-green {
+  --accent: var(--good);
+  --accent-2: #319795;
+  --accent-soft: #eaf7f0;
+  --accent-text: var(--good);
+}
+
+/* Dark mode: darker tints for boxes, lighter colors for text so it stays readable */
+html[data-theme="dark"] .accent-blue {
+  --accent-soft: #1b2840;
+  --accent-text: #7ab8f5;
+}
+
+html[data-theme="dark"] .accent-orange {
+  --accent-soft: #2e2119;
+  --accent-text: #f6a35c;
+}
+
+html[data-theme="dark"] .accent-purple {
+  --accent-soft: #251f3d;
+  --accent-text: #b794f4;
+}
+
+html[data-theme="dark"] .accent-green {
+  --accent-soft: #182c23;
+  --accent-text: #68d391;
+}
+
+/* Round number badge in front of each section title */
+.step {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: #ffffff;
+  font-size: 1.1rem;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+}
+
+.formula {
+  text-align: center;
+  font-size: 1.15rem;
+  background: var(--accent-soft);
+  border-left: 5px solid var(--accent);
+  border-radius: 10px;
+  padding: 14px;
+}
+
+.tag {
+  font-weight: 700;
+  padding: 1px 8px;
+  border-radius: 999px;
+}
+
+.tag-in {
+  color: var(--inside-text);
+  background: var(--inside-soft);
+}
+
+.tag-out {
+  color: var(--outside-text);
+  background: var(--outside-soft);
+}
+
+/* ---------- Playground: board on the left, panel on the right ---------- */
+.playground {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  gap: 24px;
+  align-items: start;
+  margin-top: 20px;
+}
+
+.board-wrap,
+.chart-wrap {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 10px;
+  box-shadow: inset 0 0 0 4px var(--accent-soft);
+}
+
+/* Canvases shrink with the screen. Width and height attributes keep the shape. */
+canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* The outline canvas sits exactly on top of the dots canvas */
+.board-stack {
+  position: relative;
+}
+
+#boardOutline {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  pointer-events: none;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.slider-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px;
+  background: var(--accent-soft);
+  border-radius: 14px;
+}
+
+.slider-group input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+}
+
+.slider-ticks {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+/* ---------- Stats table ---------- */
+.stats {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.stats th {
+  text-align: left;
+  font-weight: normal;
+  color: var(--muted);
+  padding: 4px 0;
+}
+
+.stats td {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  padding: 4px 0;
+}
+
+#insideCount {
+  color: var(--inside-text);
+  font-weight: 600;
+}
+
+#outsideCount {
+  color: var(--outside-text);
+  font-weight: 600;
+}
+
+.stats tr.big th,
+.stats tr.big td {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #ffffff;
+  background: var(--accent);
+  padding: 10px 12px;
+}
+
+.stats tr.big th {
+  border-radius: 10px 0 0 10px;
+}
+
+.stats tr.big td {
+  border-radius: 0 10px 10px 0;
+}
+
+.note,
+.hint {
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin: 0;
+}
+
+.hint {
+  margin: 12px 0;
+}
+
+/* ---------- Buttons and inputs ---------- */
+button {
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  padding: 11px 18px;
+  border-radius: 12px;
+  border: 2px solid var(--accent);
+  background: var(--card);
+  color: var(--accent-text);
+  cursor: pointer;
+  transition: transform 0.1s, box-shadow 0.15s;
+}
+
+button:hover {
+  background: var(--accent-soft);
+}
+
+button:active {
+  transform: scale(0.97);
+}
+
+button.primary {
+  border: none;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+}
+
+button.primary:hover {
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.22);
+  filter: brightness(1.06);
+}
+
+button.ghost {
+  border-color: var(--line);
+  color: var(--muted);
+  font-weight: normal;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+input[type="number"],
+select {
+  font: inherit;
+  font-size: 1rem;
+  padding: 8px 10px;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--ink);
+}
+
+input[type="number"]:focus,
+select:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+input[type="number"] {
+  width: 120px;
+}
+
+/* ---------- Challenge ---------- */
+.challenge-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: flex-end;
+  margin: 20px 0 8px;
+  padding: 16px;
+  background: var(--accent-soft);
+  border-radius: 14px;
+}
+
+.challenge-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.warning {
+  color: var(--warn);
+  font-weight: 600;
+}
+
+.result {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--accent-text);
+  min-height: 1.6em;
+}
+
+details {
+  margin-top: 16px;
+  background: var(--accent-soft);
+  border-radius: 14px;
+  padding: 12px 16px;
+}
+
+summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--accent-text);
+}
+
+footer {
+  margin-top: 40px;
+  font-size: 0.85rem;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* ---------- Narrow screens (phones) ---------- */
+@media (max-width: 680px) {
+  body {
+    font-size: 16px;
+  }
+
+  main {
+    padding: 16px 12px 40px;
+  }
+
+  h1 {
+    font-size: 1.8rem;
+  }
+
+  h2 {
+    font-size: 1.25rem;
+  }
+
+  .card {
+    padding: 22px 16px;
+    border-radius: 16px;
+  }
+
+  .step {
+    width: 32px;
+    height: 32px;
+    font-size: 1rem;
+  }
+
+  .playground {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .challenge-form {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  input[type="number"],
+  select {
+    width: 100%;
+  }
+}
